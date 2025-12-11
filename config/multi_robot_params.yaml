@@ -1,0 +1,100 @@
+# ==============================================================================
+# Multi-Robot Configuration
+# ==============================================================================
+#
+# Configuration for multi-robot coordination, spawn positions,
+# and per-robot navigation parameter overrides.
+#
+# ==============================================================================
+
+# Robot spawn positions (used by multi_robot.launch.py)
+robot_spawns:
+  robot1:
+    x: 0.0
+    y: 0.0
+    yaw: 0.0
+  robot2:
+    x: -2.0
+    y: 0.0
+    yaw: 0.0
+  robot3:
+    x: 0.0
+    y: -2.0
+    yaw: 1.57
+  robot4:
+    x: -2.0
+    y: -2.0
+    yaw: 0.785
+  robot5:
+    x: 2.0
+    y: 0.0
+    yaw: 3.14
+
+# ==============================================================================
+# Coordinator Settings
+# ==============================================================================
+
+coordinator:
+  ros__parameters:
+    # Robot management
+    robot_namespaces: ["robot1", "robot2", "robot3", "robot4", "robot5"]
+
+    # Update rate (Hz)
+    update_rate: 10.0
+
+    # Collision avoidance
+    collision_radius: 0.5           # Robot radius for collision checking
+    collision_check_distance: 3.0   # Distance to start checking for collisions
+
+    # Task assignment mode
+    # Options: "distance" (closest robot), "fifo" (first available), "priority"
+    priority_mode: "distance"
+
+    # Deadlock handling
+    deadlock_timeout: 10.0          # Seconds before forcing deadlock resolution
+
+    # Visualization
+    publish_markers: true
+
+# ==============================================================================
+# Per-Robot Nav2 Parameter Overrides
+# ==============================================================================
+# These parameters modify the base nav2_params.yaml for multi-robot scenarios
+
+robot_nav2_overrides:
+  ros__parameters:
+    # Reduce speeds for safer multi-robot operation
+    controller_server:
+      FollowPath:
+        max_vel_x: 0.3
+        max_vel_theta: 0.8
+        max_speed_xy: 0.3
+
+    # Increase inflation for safety margins
+    local_costmap:
+      local_costmap:
+        inflation_layer:
+          inflation_radius: 0.7
+          cost_scaling_factor: 2.5
+
+    global_costmap:
+      global_costmap:
+        inflation_layer:
+          inflation_radius: 0.7
+          cost_scaling_factor: 2.5
+
+# ==============================================================================
+# Other Robots Costmap Layer Configuration
+# ==============================================================================
+# Custom layer that adds other robots as dynamic obstacles
+
+other_robots_layer:
+  ros__parameters:
+    plugin: "nav2_detector/OtherRobotsLayer"
+    enabled: true
+    robot_radius: 0.3
+    tf_prefix: "robot"
+    num_robots: 5
+    update_frequency: 5.0
+    # Inflation around other robots
+    other_robot_inflation: 0.3

@@ -1,0 +1,107 @@
+# ==============================================================================
+# SLAM Toolbox Configuration
+# ==============================================================================
+# 
+# SLAM Toolbox provides 2D LiDAR-based SLAM with:
+# - Online (real-time) mapping
+# - Offline (post-processing) mapping
+# - Localization mode (use existing map)
+# - Loop closure
+#
+# Mode switching:
+#   mapping mode: Creates new map
+#   localization mode: Uses existing map for localization only
+#
+# ==============================================================================
+
+slam_toolbox:
+  ros__parameters:
+    # Basic configuration
+    odom_frame: odom
+    map_frame: map
+    base_frame: base_footprint
+    scan_topic: /scan
+    use_sim_time: true
+    
+    # Operating mode
+    # "mapping" - Build new map
+    # "localization" - Localize in existing map
+    mode: mapping
+    
+    # Solver configuration
+    # CeresSolver is most accurate, but slower
+    # SparseBundleAdjustment is faster for large maps
+    solver_plugin: solver_plugins::CeresSolver
+    ceres_linear_solver: SPARSE_NORMAL_CHOLESKY
+    ceres_preconditioner: SCHUR_JACOBI
+    ceres_trust_strategy: LEVENBERG_MARQUARDT
+    ceres_dogleg_type: TRADITIONAL_DOGLEG
+    ceres_loss_function: None
+    
+    # Scan matching parameters
+    # Higher values = slower but more accurate
+    correlation_search_space_dimension: 0.5
+    correlation_search_space_resolution: 0.01
+    correlation_search_space_smear_deviation: 0.1
+    
+    # Loop closure configuration
+    do_loop_closing: true
+    loop_match_minimum_chain_size: 10
+    loop_match_maximum_variance_coarse: 3.0
+    loop_match_minimum_response_coarse: 0.35
+    loop_match_minimum_response_fine: 0.45
+    
+    # Link constraints
+    link_match_minimum_response_fine: 0.1
+    link_scan_maximum_distance: 1.5
+    
+    # Map update parameters
+    map_update_interval: 5.0
+    resolution: 0.05
+    max_laser_range: 20.0
+    minimum_time_interval: 0.5
+    transform_timeout: 0.2
+    tf_buffer_duration: 30.0
+    
+    # Scan parameters
+    use_scan_matching: true
+    use_scan_barycenter: true
+    minimum_travel_distance: 0.5
+    minimum_travel_heading: 0.5
+    scan_buffer_size: 10
+    scan_buffer_maximum_scan_distance: 10.0
+    
+    # Interactive mode (for RViz tools)
+    enable_interactive_mode: true
+    
+    # Throttle updates for performance
+    throttle_scans: 1
+    
+    # Transform publishing
+    transform_publish_period: 0.02
+    
+    # Stack size for solver (increase for large maps)
+    stack_size_to_use: 40000000
+    
+    # Debugging
+    debug_logging: false
+    
+    # ======================================
+    # Localization-only mode settings
+    # ======================================
+    # When mode: localization, load map:
+    # map_file_name: /path/to/your/map
+    # map_start_at_dock: true
+    
+    # ======================================
+    # Performance tuning
+    # ======================================
+    # For faster (less accurate) mapping:
+    # correlation_search_space_dimension: 0.3
+    # correlation_search_space_resolution: 0.02
+    # loop_match_minimum_chain_size: 5
+    
+    # For more accurate (slower) mapping:
+    # correlation_search_space_dimension: 0.7
+    # correlation_search_space_resolution: 0.005
+    # loop_match_minimum_chain_size: 15

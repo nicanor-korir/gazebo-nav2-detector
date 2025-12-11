@@ -1,0 +1,74 @@
+# ==============================================================================
+# YOLOv8 Detector Node Parameters
+# ==============================================================================
+#
+# Configuration for object detection using YOLOv8 with RGB-D camera input.
+# Supports both simulation (Gazebo) and real hardware cameras.
+#
+# ==============================================================================
+
+detector_node:
+  ros__parameters:
+    # Model configuration
+    model_path: "models/best.pt"           # Path to YOLOv8 model (relative or absolute)
+    confidence_threshold: 0.5               # Minimum confidence for detections
+    iou_threshold: 0.45                     # IoU threshold for NMS
+
+    # Device configuration
+    # Options: "cuda:0", "cuda:1", "cpu"
+    # Falls back to CPU if CUDA unavailable
+    device: "cuda:0"
+
+    # Input topics (simulation defaults)
+    image_topic: "/camera/color/image_raw"
+    depth_topic: "/camera/depth/image_raw"
+    camera_info_topic: "/camera/color/camera_info"
+
+    # Output configuration
+    publish_annotated: true                 # Publish annotated image with detections
+    publish_3d_poses: true                  # Publish 3D poses (requires depth)
+
+    # Performance tuning
+    target_fps: 15.0                        # Target inference FPS (rate limiting)
+
+    # Frame configuration
+    detection_frame: "camera_optical_frame"
+
+    # Filtering options
+    min_detection_size: 10                  # Minimum bounding box size (pixels)
+    max_detection_age: 0.5                  # Max age for detection tracking (seconds)
+
+    # Class filtering (empty = all classes)
+    # target_classes: ["box", "bottle", "cup"]
+    target_classes: []
+
+# ==============================================================================
+# Alternative configurations for different scenarios
+# ==============================================================================
+
+# For RealSense camera (uncomment and modify topic names):
+# detector_node_realsense:
+#   ros__parameters:
+#     image_topic: "/camera/color/image_raw"
+#     depth_topic: "/camera/aligned_depth_to_color/image_raw"
+#     camera_info_topic: "/camera/color/camera_info"
+
+# For CPU-only operation:
+# detector_node_cpu:
+#   ros__parameters:
+#     device: "cpu"
+#     target_fps: 5.0  # Lower FPS for CPU
+
+# For high-performance detection:
+# detector_node_fast:
+#   ros__parameters:
+#     model_path: "yolov8n.pt"  # Nano model for speed
+#     target_fps: 30.0
+#     confidence_threshold: 0.6
+
+# For accuracy-focused detection:
+# detector_node_accurate:
+#   ros__parameters:
+#     model_path: "yolov8x.pt"  # Extra-large model
+#     target_fps: 5.0
+#     confidence_threshold: 0.3
