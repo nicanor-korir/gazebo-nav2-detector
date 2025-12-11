@@ -23,40 +23,43 @@ from launch.conditions import IfCondition, UnlessCondition
 from launch.substitutions import (
     LaunchConfiguration,
     PathJoinSubstitution,
-    PythonExpression
+    PythonExpression,
+    Command
 )
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node, SetRemap
 from launch_ros.substitutions import FindPackageShare
+from launch_ros.descriptions import ParameterValue
 
 
 def generate_launch_description():
     # Get package directories
     pkg_dir = get_package_share_directory('nav2_detector')
     nav2_bringup_dir = get_package_share_directory('nav2_bringup')
-    
+
     # Launch arguments
     use_sim_time = LaunchConfiguration('use_sim_time', default='true')
     world = LaunchConfiguration('world', default='warehouse')
     slam = LaunchConfiguration('slam', default='true')
     slam_backend = LaunchConfiguration('slam_backend', default='slam_toolbox')
     map_file = LaunchConfiguration('map', default='')
-    use_detection = LaunchConfiguration('use_detection', default='true')
-    model_path = LaunchConfiguration('model_path', default='models/best.pt')
+    use_detection = LaunchConfiguration('use_detection', default='false')
+    model_path = LaunchConfiguration('model_path', default='yolov8n.pt')
     rviz = LaunchConfiguration('rviz', default='true')
-    
+
     # Paths
     nav2_params_file = os.path.join(pkg_dir, 'config', 'nav2_params.yaml')
     slam_params_file = os.path.join(pkg_dir, 'config', 'slam_toolbox_params.yaml')
     detector_params_file = os.path.join(pkg_dir, 'config', 'detector_params.yaml')
     rviz_config_file = os.path.join(pkg_dir, 'rviz', 'nav2_detection.rviz')
-    
-    # Robot description
+
+    # Robot description - process xacro
     robot_description_file = os.path.join(pkg_dir, 'urdf', 'detection_robot.urdf.xacro')
-    
+    robot_description = Command(['xacro ', robot_description_file])
+
     # World file path
     world_file = PathJoinSubstitution([
-        pkg_dir, 'worlds', 
+        pkg_dir, 'worlds',
         PythonExpression(["'", world, ".sdf'"])
     ])
     
@@ -132,7 +135,7 @@ def generate_launch_description():
         output='screen',
         parameters=[{
             'use_sim_time': use_sim_time,
-            'robot_description': open(robot_description_file).read() if os.path.exists(robot_description_file) else ''
+            'robot_description': ParameterValue(robot_description, value_type=str)
         }]
     )
     

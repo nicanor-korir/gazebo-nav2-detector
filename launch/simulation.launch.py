@@ -27,11 +27,13 @@ from launch.conditions import IfCondition
 from launch.substitutions import (
     LaunchConfiguration,
     PathJoinSubstitution,
-    PythonExpression
+    PythonExpression,
+    Command
 )
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
+from launch_ros.descriptions import ParameterValue
 
 
 def generate_launch_description():
@@ -114,6 +116,7 @@ def generate_launch_description():
     # Robot Description
     # ======================================
     urdf_file = os.path.join(pkg_dir, 'urdf', 'detection_robot.urdf.xacro')
+    robot_description = Command(['xacro ', urdf_file])
 
     robot_state_publisher = Node(
         package='robot_state_publisher',
@@ -122,7 +125,7 @@ def generate_launch_description():
         output='screen',
         parameters=[{
             'use_sim_time': use_sim_time,
-            'robot_description': open(urdf_file).read() if os.path.exists(urdf_file) else ''
+            'robot_description': ParameterValue(robot_description, value_type=str)
         }]
     )
 

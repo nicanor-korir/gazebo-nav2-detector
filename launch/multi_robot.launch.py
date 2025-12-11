@@ -19,22 +19,28 @@ from launch.actions import (
     TimerAction
 )
 from launch.conditions import IfCondition
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import LaunchConfiguration, PathJoinSubstitution, Command
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch_ros.actions import Node, PushRosNamespace
 from launch_ros.substitutions import FindPackageShare
+from launch_ros.descriptions import ParameterValue
+import subprocess
 
 
 def spawn_robots(context, *args, **kwargs):
     """Dynamically spawn robots based on num_robots parameter."""
     pkg_dir = get_package_share_directory('nav2_detector')
-    
+
     num_robots = int(LaunchConfiguration('num_robots').perform(context))
     use_sim_time = LaunchConfiguration('use_sim_time').perform(context)
     use_detection = LaunchConfiguration('use_detection').perform(context)
-    
+
     nav2_params_file = os.path.join(pkg_dir, 'config', 'nav2_params.yaml')
     detector_params_file = os.path.join(pkg_dir, 'config', 'detector_params.yaml')
+
+    # Process xacro to get robot description
+    urdf_file = os.path.join(pkg_dir, 'urdf', 'detection_robot.urdf.xacro')
+    robot_description_content = subprocess.check_output(['xacro', urdf_file]).decode('utf-8')
     
     # Robot spawn positions (circular arrangement)
     import math
@@ -66,6 +72,7 @@ def spawn_robots(context, *args, **kwargs):
                 parameters=[{
                     'use_sim_time': use_sim_time == 'true',
                     'frame_prefix': f'{robot_name}/',
+                    'robot_description': robot_description_content,
                 }],
                 remappings=[
                     ('/tf', 'tf'),
