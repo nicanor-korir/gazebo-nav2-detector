@@ -1,4 +1,4 @@
-from setuptools import setup, find_packages
+from setuptools import setup
 import os
 from glob import glob
 
@@ -7,7 +7,7 @@ package_name = 'nav2_detector'
 setup(
     name=package_name,
     version='1.0.0',
-    packages=find_packages(exclude=['test']),
+    packages=[package_name, f'{package_name}.scripts'],
     data_files=[
         ('share/ament_index/resource_index/packages',
             ['resource/' + package_name]),
@@ -37,18 +37,11 @@ setup(
         (os.path.join('share', package_name, 'params'),
             glob('params/*.yaml')),
     ],
-    install_requires=[
-        'setuptools',
-        'ultralytics>=8.0.0',
-        'opencv-python>=4.5.0',
-        'numpy>=1.20.0',
-    ],
     zip_safe=True,
     maintainer='Nicanor',
     maintainer_email='nicanor@example.com',
     description='Nav2 + Object Detection for ROS2',
     license='MIT',
-    tests_require=['pytest'],
     entry_points={
         'console_scripts': [
             'detector_node = nav2_detector.detector_node:main',
